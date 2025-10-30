@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ticket Dashboard</title>
+</head>
+<body>
+    <h1>All Tickets</h1>
+    <a href="{{ url_for('create_ticket') }}">Create Ticket</a>
+    <form action="{{ url_for('export_tickets') }}" method="post" style="display:inline;">
+        <button type="submit">Export Tickets to CSV</button>
+    </form>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <ul>
+            {% for msg in messages %}
+                <li>{{ msg }}</li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Issue</th>
+            <th>Status</th>
+            <th>Assigned</th>
+            <th>Priority</th>
+            <th>Due Date</th>
+            <th>Actions</th>
+        </tr>
+        {% for ticket in tickets %}
+        <tr>
+            <td>{{ ticket.id }}</td>
+            <td>{{ ticket.name }}</td>
+            <td>{{ ticket.issue }}</td>
+            <td>{{ ticket.status }}</td>
+            <td>{{ ticket.assigned }}</td>
+            <td>{{ ticket.priority }}</td>
+            <td>{{ ticket.due_date }}</td>
+            <td>
+                <form action="{{ url_for('update_ticket', ticket_id=ticket.id) }}" method="post" style="display:inline;">
+                    <select name="status">
+                        <option value="Open" {% if ticket.status=='Open' %}selected{% endif %}>Open</option>
+                        <option value="In Progress" {% if ticket.status=='In Progress' %}selected{% endif %}>In Progress</option>
+                        <option value="Closed" {% if ticket.status=='Closed' %}selected{% endif %}>Closed</option>
+                    </select>
+                    <input type="text" name="assigned" value="{{ ticket.assigned }}">
+                    <button type="submit">Update</button>
+                </form>
+                <form action="{{ url_for('delete_ticket', ticket_id=ticket.id) }}" method="post" style="display:inline;">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
+
+
+
+
+
+
